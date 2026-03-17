@@ -1,6 +1,78 @@
-import React, { useState, useEffect } from 'react';
-import { Trophy, RefreshCcw, Timer, Play, Pause, ChevronRight, UserCircle, Briefcase, Info } from 'lucide-react';
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>El Jefe Manda</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f1f5f9;
+  margin: 0;
+  padding: 20px;
+  text-align: center;
+}
+.container {
+  max-width: 600px;
+  margin: auto;
+}
+.card {
+  background: white;
+  padding: 30px;
+  border-radius: 20px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+}
+button {
+  padding: 12px 20px;
+  border-radius: 10px;
+  border: none;
+  font-weight: bold;
+  cursor: pointer;
+}
+.primary {
+  background: #4f46e5;
+  color: white;
+}
+.secondary {
+  background: #e2e8f0;
+}
+.badge {
+  background: #4f46e5;
+  color: white;
+  padding: 10px;
+  font-weight: bold;
+}
+.circle {
+  width: 35px;
+  height: 35px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #ccc;
+  margin: 5px;
+}
+.done {
+  background: green;
+  color: white;
+}
+</style>
+</head>
 
+<body>
+
+<div class="container">
+
+<h1>🎲 EL JEFE MANDA</h1>
+<p>Practica el imperativo (tú)</p>
+
+<div class="card" id="game">
+  <h2>¿Listos para empezar?</h2>
+  <button class="primary" onclick="newSituation()">¡Dame una situación!</button>
+</div>
+
+</div>
+
+<script>
 const situations = {
   "🏠 Vida diaria": [
     "Tu amigo tiene mucho estrés.",
@@ -25,197 +97,66 @@ const situations = {
   ]
 };
 
-const App = () => {
-  const [currentSituation, setCurrentSituation] = useState(null);
-  const [category, setCategory] = useState("");
-  const [timeLeft, setTimeLeft] = useState(60);
-  const [isActive, setIsActive] = useState(false);
-  const [instructionsCount, setInstructionsCount] = useState(0);
-  const [showHelp, setShowHelp] = useState(false);
+let time = 60;
+let timer;
+let count = 0;
 
-  useEffect(() => {
-    let interval = null;
-    if (isActive && timeLeft > 0) {
-      interval = setInterval(() => {
-        setTimeLeft((prev) => prev - 1);
-      }, 1000);
-    } else if (timeLeft === 0) {
-      setIsActive(false);
-      clearInterval(interval);
-    }
-    return () => clearInterval(interval);
-  }, [isActive, timeLeft]);
+function newSituation() {
+  const cats = Object.keys(situations);
+  const cat = cats[Math.floor(Math.random()*cats.length)];
+  const sit = situations[cat][Math.floor(Math.random()*situations[cat].length)];
 
-  const getRandomSituation = () => {
-    const categories = Object.keys(situations);
-    const randomCat = categories[Math.floor(Math.random() * categories.length)];
-    const randomSit = situations[randomCat][Math.floor(Math.random() * situations[randomCat].length)];
-    
-    setCategory(randomCat);
-    setCurrentSituation(randomSit);
-    setTimeLeft(60);
-    setIsActive(false);
-    setInstructionsCount(0);
-  };
+  time = 60;
+  count = 0;
 
-  const toggleTimer = () => setIsActive(!isActive);
+  document.getElementById("game").innerHTML = `
+    <div class="badge">${cat}</div>
+    <h2>${sit}</h2>
 
-  const incrementCount = () => {
-    if (instructionsCount < 5) setInstructionsCount(prev => prev + 1);
-  };
+    <h3>⏱️ <span id="timer">60</span>s</h3>
+    <button onclick="toggleTimer()">Start/Pause</button>
 
-  return (
-    <div className="min-h-screen bg-slate-50 p-4 md:p-8 font-sans text-slate-800">
-      <div className="max-w-2xl mx-auto">
-        {/* Header */}
-        <header className="text-center mb-8">
-          <h1 className="text-4xl font-black text-indigo-600 mb-2 flex items-center justify-center gap-3">
-            <span className="text-5xl">🎲</span> EL JEFE MANDA
-          </h1>
-          <p className="text-slate-500 font-medium">Practica el imperativo (tú) con autoridad</p>
-        </header>
+    <h3>${count}/5 órdenes</h3>
+    <div id="circles"></div>
 
-        {/* Main Card */}
-        <div className="bg-white rounded-3xl shadow-xl overflow-hidden border border-slate-100">
-          {!currentSituation ? (
-            <div className="p-12 text-center">
-              <div className="mb-6 bg-indigo-50 w-20 h-20 rounded-full flex items-center justify-center mx-auto text-indigo-500">
-                <Play size={40} fill="currentColor" />
-              </div>
-              <h2 className="text-2xl font-bold mb-4">¿Listos para empezar?</h2>
-              <p className="text-slate-600 mb-8">Haz clic para recibir una situación aleatoria y dar tus 5 órdenes.</p>
-              <button 
-                onClick={getRandomSituation}
-                className="bg-indigo-600 hover:bg-indigo-700 text-white px-8 py-4 rounded-2xl font-bold text-lg transition-all transform hover:scale-105 shadow-lg active:scale-95"
-              >
-                ¡Dame una situación!
-              </button>
-            </div>
-          ) : (
-            <div>
-              {/* Category Badge */}
-              <div className="bg-indigo-600 p-3 text-center text-white font-bold uppercase tracking-wider text-sm">
-                {category}
-              </div>
+    <br>
+    <button class="primary" onclick="addPoint()">He dado una orden</button>
+    <button class="secondary" onclick="newSituation()">Nueva</button>
+  `;
 
-              <div className="p-8">
-                <div className="mb-8">
-                  <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">SITUACIÓN:</span>
-                  <h2 className="text-3xl font-bold text-slate-800 mt-2 leading-tight">
-                    {currentSituation}
-                  </h2>
-                </div>
+  drawCircles();
+}
 
-                {/* Game Stats */}
-                <div className="grid grid-cols-2 gap-4 mb-8">
-                  <div className={`p-4 rounded-2xl border-2 flex flex-col items-center transition-colors ${timeLeft < 10 ? 'border-red-500 bg-red-50' : 'border-slate-100 bg-slate-50'}`}>
-                    <Timer size={24} className={timeLeft < 10 ? 'text-red-500 animate-pulse' : 'text-slate-400'} />
-                    <span className={`text-2xl font-black mt-1 ${timeLeft < 10 ? 'text-red-600' : 'text-slate-700'}`}>
-                      {timeLeft}s
-                    </span>
-                    <button 
-                      onClick={toggleTimer}
-                      className="mt-2 text-xs font-bold uppercase text-indigo-600 hover:underline"
-                    >
-                      {isActive ? "Pausar" : "Iniciar"}
-                    </button>
-                  </div>
+function toggleTimer() {
+  if (timer) {
+    clearInterval(timer);
+    timer = null;
+  } else {
+    timer = setInterval(() => {
+      if (time > 0) {
+        time--;
+        document.getElementById("timer").innerText = time;
+      }
+    }, 1000);
+  }
+}
 
-                  <div className="p-4 rounded-2xl border-2 border-indigo-100 bg-indigo-50 flex flex-col items-center">
-                    <Trophy size={24} className="text-indigo-500" />
-                    <span className="text-2xl font-black mt-1 text-indigo-700">{instructionsCount}/5</span>
-                    <span className="text-xs font-bold uppercase text-indigo-400">Órdenes dadas</span>
-                  </div>
-                </div>
+function addPoint() {
+  if (count < 5) {
+    count++;
+    drawCircles();
+    document.querySelector("h3:nth-of-type(2)").innerText = count + "/5 órdenes";
+  }
+}
 
-                {/* Instruction Progress */}
-                <div className="flex gap-2 mb-8 justify-center">
-                  {[1, 2, 3, 4, 5].map((num) => (
-                    <div 
-                      key={num}
-                      className={`w-10 h-10 rounded-full flex items-center justify-center font-bold border-2 transition-all duration-300 ${
-                        num <= instructionsCount 
-                        ? 'bg-green-500 border-green-600 text-white scale-110' 
-                        : 'bg-white border-slate-200 text-slate-300'
-                      }`}
-                    >
-                      {num}
-                    </div>
-                  ))}
-                </div>
+function drawCircles() {
+  let html = "";
+  for (let i = 1; i <= 5; i++) {
+    html += `<div class="circle ${i <= count ? "done" : ""}">${i}</div>`;
+  }
+  document.getElementById("circles").innerHTML = html;
+}
+</script>
 
-                {/* Controls */}
-                <div className="space-y-4">
-                  <button 
-                    onClick={incrementCount}
-                    disabled={instructionsCount >= 5}
-                    className={`w-full py-4 rounded-2xl font-bold text-lg flex items-center justify-center gap-2 transition-all ${
-                      instructionsCount >= 5 
-                      ? 'bg-green-100 text-green-600 cursor-default' 
-                      : 'bg-slate-800 text-white hover:bg-slate-900 shadow-lg active:scale-95'
-                    }`}
-                  >
-                    {instructionsCount >= 5 ? '¡Excelente jefe!' : 'He dado una orden'} 
-                    {instructionsCount < 5 && <ChevronRight size={20} />}
-                  </button>
-
-                  <button 
-                    onClick={getRandomSituation}
-                    className="w-full py-4 bg-white border-2 border-slate-200 rounded-2xl font-bold text-slate-600 hover:bg-slate-50 flex items-center justify-center gap-2 transition-all"
-                  >
-                    <RefreshCcw size={18} /> Siguiente situación
-                  </button>
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* Roles & Info */}
-        <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="bg-white p-5 rounded-2xl shadow-sm border border-slate-100">
-            <h3 className="flex items-center gap-2 font-bold text-indigo-600 mb-2">
-              <Briefcase size={18} /> Rol del Jefe
-            </h3>
-            <p className="text-sm text-slate-600 leading-relaxed">
-              Da 5 instrucciones directas en <strong>imperativo tú</strong>. ¡Sé creativo y autoritario pero amable!
-            </p>
-          </div>
-          <div className="bg-white p-5 rounded-2xl shadow-sm border border-slate-100">
-            <h3 className="flex items-center gap-2 font-bold text-amber-600 mb-2">
-              <UserCircle size={18} /> Rol del Cliente
-            </h3>
-            <p className="text-sm text-slate-600 leading-relaxed">
-              Reacciona a cada orden: acepta, rechaza con una excusa o pide una explicación del porqué.
-            </p>
-          </div>
-        </div>
-
-        {/* Help Toggle */}
-        <div className="mt-6 text-center">
-          <button 
-            onClick={() => setShowHelp(!showHelp)}
-            className="text-slate-400 hover:text-indigo-500 text-sm font-medium flex items-center justify-center gap-1 mx-auto"
-          >
-            <Info size={14} /> {showHelp ? 'Ocultar ayuda' : 'Ver ejemplos de imperativo'}
-          </button>
-          
-          {showHelp && (
-            <div className="mt-4 p-4 bg-indigo-50 rounded-xl text-left text-sm text-indigo-900 border border-indigo-100 animate-in fade-in slide-in-from-top-2">
-              <p className="font-bold mb-2">💡 Recordatorio Imperativo Tú:</p>
-              <ul className="grid grid-cols-2 gap-x-4 gap-y-1 opacity-80">
-                <li>✅ <strong>Afirmativo:</strong> (Él/Ella/Usted)</li>
-                <li>- Habla, Come, Escribe</li>
-                <li>- Irregulares: Haz, Di, Ve, Pon...</li>
-                <li>❌ <strong>Negativo:</strong> (No + Subjuntivo)</li>
-                <li>- No hables, No comas</li>
-              </ul>
-            </div>
-          )}
-        </div>
-      </div>
-    </div>
-  );
-};
-
-export default App;
+</body>
+</html>
